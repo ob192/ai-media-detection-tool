@@ -32,6 +32,25 @@
   background: var(--c-text-dim);
 }
 
+.linkedin {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.65rem;
+  color: var(--c-text-dim);
+  text-decoration: none;
+  letter-spacing: 0.04em;
+  transition: color 0.15s;
+}
+
+.linkedin:hover {
+  color: #0A66C2;
+}
+
+.linkedin svg {
+  flex-shrink: 0;
+}
+
 @media (max-width: 480px) {
   .footer {
     flex-direction: column;

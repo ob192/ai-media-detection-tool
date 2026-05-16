@@ -3,45 +3,47 @@ import styles from "./Features.module.css";
 const features = [
   {
     icon: "⬡",
-    title: "Multi-signal detection",
-    desc: "Analyzes C2PA markers, EXIF inconsistencies, generative model fingerprints, and latent-space artifacts.",
+    title: "Multi-signal AI Detection",
+    desc: "Detects C2PA Content Credentials embedded by LinkedIn, Adobe, and AI platforms. Cross-references EXIF inconsistencies, generative model fingerprints, and latent-space artifacts for a confidence-scored verdict.",
   },
   {
     icon: "◈",
-    title: "Deep metadata stripping",
-    desc: "Removes JUMBF chunks, Content Credentials, XMP sidecar data, and generator-embedded tags.",
+    title: "Deep Metadata Stripping",
+    desc: "Removes JUMBF chunks, C2PA Content Credentials, XMP sidecar data, and generator-embedded tags. If LinkedIn or another platform added an AI label to your image by mistake, Clean mode erases all traces.",
   },
   {
     icon: "○",
-    title: "Zero data retention",
-    desc: "Files and results auto-expire after 30 minutes. Nothing is persisted beyond your session.",
+    title: "No Data Retention",
+    desc: "Files and results auto-expire after 30 minutes. Nothing is logged, stored, or shared beyond your session. Zero data retention.",
   },
   {
     icon: "◎",
-    title: "8 formats supported",
-    desc: "PNG, JPEG, WebP, HEIC, HEIF, AVIF, TIFF, and GIF — covering all major modern image types.",
+    title: "8 Image Formats Supported",
+    desc: "PNG, JPEG, WebP, HEIC, HEIF, AVIF, TIFF, and GIF — covering all major modern image types up to 20 MB.",
   },
 ];
 
 export default function Features() {
   return (
-      <section className={styles.section}>
+      <section className={styles.section} aria-labelledby="features-heading">
         <div className={styles.dividerLabel}>
           <div className={styles.dividerLine} />
-          <span>How it works</span>
+          <h2 id="features-heading" className={styles.dividerLabelText}>
+            How it works
+          </h2>
           <div className={styles.dividerLine} />
         </div>
-        <div className={styles.grid}>
+        <ul className={styles.grid} role="list">
           {features.map((f) => (
-              <div key={f.title} className={styles.featureCard}>
-                <div className={styles.featureIcon}>{f.icon}</div>
+              <li key={f.title} className={styles.featureCard}>
+                <div className={styles.featureIcon} aria-hidden="true">{f.icon}</div>
                 <div className={styles.featureBody}>
-                  <div className={styles.featureTitle}>{f.title}</div>
-                  <div className={styles.featureDesc}>{f.desc}</div>
+                  <h3 className={styles.featureTitle}>{f.title}</h3>
+                  <p className={styles.featureDesc}>{f.desc}</p>
                 </div>
-              </div>
+              </li>
           ))}
-        </div>
+        </ul>
       </section>
   );
 }

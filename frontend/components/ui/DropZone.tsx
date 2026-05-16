@@ -41,13 +41,13 @@ export default function DropZone({ mode, onSubmit, loading }: Props) {
   }, []);
 
   const handleDrop = useCallback(
-    (e: React.DragEvent) => {
-      e.preventDefault();
-      setDragging(false);
-      const dropped = e.dataTransfer.files[0];
-      if (dropped) handleFile(dropped);
-    },
-    [handleFile]
+      (e: React.DragEvent) => {
+        e.preventDefault();
+        setDragging(false);
+        const dropped = e.dataTransfer.files[0];
+        if (dropped) handleFile(dropped);
+      },
+      [handleFile]
   );
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -68,82 +68,82 @@ export default function DropZone({ mode, onSubmit, loading }: Props) {
   };
 
   return (
-    <div className={styles.wrapper}>
-      <div
-        className={`${styles.zone} ${styles[mode]} ${dragging ? styles.dragging : ""}`}
-        onClick={() => !file && inputRef.current?.click()}
-        onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={handleDrop}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(e) => e.key === "Enter" && !file && inputRef.current?.click()}
-        aria-label="Upload image"
-      >
-        {!file ? (
-          <>
-            <div className={styles.icon}>
-              {mode === "detect" ? "⬡" : "◈"}
-            </div>
-            <div className={styles.label}>
-              <strong className={styles.labelStrong}>
-                {dragging ? "Drop it here" : "Drop image or click to browse"}
-              </strong>
-              {mode === "detect"
-                ? "We'll analyze it for signs of AI generation"
-                : "We'll strip all hidden metadata and credentials"}
-            </div>
-            <span className={styles.formats}>
+      <div className={styles.wrapper}>
+        <div
+            className={`${styles.zone} ${styles[mode]} ${dragging ? styles.dragging : ""}`}
+            onClick={() => !file && inputRef.current?.click()}
+            onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={handleDrop}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => e.key === "Enter" && !file && inputRef.current?.click()}
+            aria-label="Upload image"
+        >
+          {!file ? (
+              <>
+                <div className={styles.icon}>
+                  {mode === "detect" ? "⬡" : "◈"}
+                </div>
+                <div className={styles.label}>
+                  <strong className={styles.labelStrong}>
+                    {dragging ? "Drop it here" : "Drop image or click to browse"}
+                  </strong>
+                  {mode === "detect"
+                      ? "We'll analyze it for signs of AI generation"
+                      : "We'll strip all hidden metadata and credentials"}
+                </div>
+                <span className={styles.formats}>
               PNG · JPEG · WebP · HEIC · AVIF · TIFF · GIF · up to 20 MB
             </span>
-          </>
-        ) : (
-          <div style={{ width: "100%" }} onClick={(e) => e.stopPropagation()}>
-            <div className={styles.preview}>
-              {preview ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={preview} alt="Preview" className={styles.previewThumb} />
-              ) : (
-                <div className={`${styles.previewThumb} ${styles.icon}`} style={{ fontSize: "1rem" }}>
-                  🖼
-                </div>
-              )}
-              <div className={styles.previewInfo}>
-                <div className={styles.previewName}>{file.name}</div>
-                <div className={styles.previewMeta}>
-                  {formatBytes(file.size)} · {file.type || "image"}
+              </>
+          ) : (
+              <div style={{ width: "100%" }} onClick={(e) => e.stopPropagation()}>
+                <div className={styles.preview}>
+                  {preview ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={preview} alt="Preview" className={styles.previewThumb} />
+                  ) : (
+                      <div className={`${styles.previewThumb} ${styles.icon}`} style={{ fontSize: "1rem" }}>
+                        🖼
+                      </div>
+                  )}
+                  <div className={styles.previewInfo}>
+                    <div className={styles.previewName}>{file.name}</div>
+                    <div className={styles.previewMeta}>
+                      {formatBytes(file.size)} · {file.type || "image"}
+                    </div>
+                  </div>
+                  <button className={styles.previewRemove} onClick={handleRemove} title="Remove">
+                    ✕
+                  </button>
                 </div>
               </div>
-              <button className={styles.previewRemove} onClick={handleRemove} title="Remove">
-                ✕
-              </button>
-            </div>
-          </div>
+          )}
+          <input
+              ref={inputRef}
+              type="file"
+              className={styles.input}
+              accept={ACCEPTED.join(",")}
+              onChange={handleChange}
+          />
+        </div>
+
+        {error && <p className={styles.error}>{error}</p>}
+
+        {file && (
+            <button
+                className={`${styles.submitBtn} ${styles[mode]}`}
+                onClick={handleSubmit}
+                disabled={loading}
+            >
+              {loading
+                  ? "Submitting…"
+                  : mode === "detect"
+                      ? "Analyze image"
+                      : "Strip metadata"}
+            </button>
         )}
-        <input
-          ref={inputRef}
-          type="file"
-          className={styles.input}
-          accept={ACCEPTED.join(",")}
-          onChange={handleChange}
-        />
       </div>
-
-      {error && <p className={styles.error}>{error}</p>}
-
-      {file && (
-        <button
-          className={`${styles.submitBtn} ${styles[mode]}`}
-          onClick={handleSubmit}
-          disabled={loading}
-        >
-          {loading
-            ? "Submitting…"
-            : mode === "detect"
-            ? "→ Analyze image"
-            : "→ Strip metadata"}
-        </button>
-      )}
-    </div>
   );
 }

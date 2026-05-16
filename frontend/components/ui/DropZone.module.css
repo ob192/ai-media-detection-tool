@@ -64,21 +64,21 @@
 }
 
 .label {
-  font-size: 0.82rem;
+  font-size: 0.92rem;
   color: hsl(var(--muted-foreground));
   line-height: 1.65;
 }
 
 .labelStrong {
   display: block;
-  font-size: 0.9rem;
+  font-size: 1rem;
   color: hsl(var(--foreground));
   font-weight: 600;
   margin-bottom: 0.2rem;
 }
 
 .formats {
-  font-size: 0.65rem;
+  font-size: 0.72rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: hsl(var(--muted-foreground) / 0.6);
@@ -113,7 +113,7 @@
 .previewInfo { flex: 1; min-width: 0; }
 
 .previewName {
-  font-size: 0.78rem;
+  font-size: 0.88rem;
   color: hsl(var(--foreground));
   font-weight: 600;
   white-space: nowrap;
@@ -122,7 +122,7 @@
 }
 
 .previewMeta {
-  font-size: 0.67rem;
+  font-size: 0.75rem;
   color: hsl(var(--muted-foreground));
   margin-top: 0.1rem;
 }
@@ -148,7 +148,7 @@
   border: none;
   border-radius: var(--radius);
   font-family: var(--font-sans);
-  font-size: 0.9rem;
+  font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
   transition: opacity 0.15s, transform 0.1s, box-shadow 0.15s;
@@ -180,7 +180,7 @@
 
 .error {
   margin-top: 0.625rem;
-  font-size: 0.72rem;
+  font-size: 0.82rem;
   color: hsl(var(--destructive));
   text-align: center;
 }
@@ -199,16 +199,16 @@
 
   .wrapper { padding: 0 1.25rem; }
 
-  .label { font-size: 0.8rem; }
-  .labelStrong { font-size: 0.85rem; }
+  .label { font-size: 0.88rem; }
+  .labelStrong { font-size: 0.95rem; }
 
   .formats {
-    font-size: 0.6rem;
+    font-size: 0.68rem;
     letter-spacing: 0.04em;
   }
 
   .submitBtn {
-    font-size: 0.95rem;
+    font-size: 1rem;
     padding: 1rem;
   }
 }

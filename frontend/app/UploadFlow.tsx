@@ -38,59 +38,59 @@ export default function UploadFlow() {
   };
 
   return (
-    <>
-      {!jobId && (
-        <>
-          <ModeSelector mode={mode} onChange={handleModeChange} />
-          <DropZone mode={mode} onSubmit={handleSubmit} loading={loading} />
-          {submitError && (
-            <p
-              style={{
-                maxWidth: 680,
-                margin: "0.75rem auto",
-                padding: "0 1.5rem",
-                fontSize: "0.7rem",
-                color: "var(--c-warn)",
-                textAlign: "center",
-              }}
-            >
-              {submitError}
-            </p>
-          )}
-        </>
-      )}
+      <>
+        {!jobId && (
+            <>
+              <ModeSelector mode={mode} onChange={handleModeChange} />
+              <DropZone mode={mode} onSubmit={handleSubmit} loading={loading} />
+              {submitError && (
+                  <p
+                      style={{
+                        maxWidth: 680,
+                        margin: "0.75rem auto",
+                        padding: "0 1.5rem",
+                        fontSize: "0.82rem",
+                        color: "var(--c-warn)",
+                        textAlign: "center",
+                      }}
+                  >
+                    {submitError}
+                  </p>
+              )}
+            </>
+        )}
 
-      {jobId && (
-        <>
-          <JobStatus jobId={jobId} mode={mode} onReset={handleReset} />
-          <div
-            style={{
-              maxWidth: 680,
-              margin: "0 auto",
-              padding: "0 1.5rem",
-              textAlign: "center",
-            }}
-          >
-            <button
-              onClick={handleReset}
-              style={{
-                background: "none",
-                border: "none",
-                color: "var(--c-text-muted)",
-                fontSize: "0.7rem",
-                cursor: "pointer",
-                letterSpacing: "0.08em",
-                fontFamily: "var(--font-mono)",
-                marginTop: "0.5rem",
-                textDecoration: "underline",
-                textUnderlineOffset: "3px",
-              }}
-            >
-              ← Analyze another image
-            </button>
-          </div>
-        </>
-      )}
-    </>
+        {jobId && (
+            <>
+              <JobStatus jobId={jobId} mode={mode} onReset={handleReset} />
+              <div
+                  style={{
+                    maxWidth: 680,
+                    margin: "0 auto",
+                    padding: "0 1.5rem",
+                    textAlign: "center",
+                  }}
+              >
+                <button
+                    onClick={handleReset}
+                    style={{
+                      background: "none",
+                      border: "none",
+                      color: "var(--c-text-muted)",
+                      fontSize: "0.82rem",
+                      cursor: "pointer",
+                      letterSpacing: "0.08em",
+                      fontFamily: "var(--font-mono)",
+                      marginTop: "0.5rem",
+                      textDecoration: "underline",
+                      textUnderlineOffset: "3px",
+                    }}
+                >
+                  Analyze another image
+                </button>
+              </div>
+            </>
+        )}
+      </>
   );
 }

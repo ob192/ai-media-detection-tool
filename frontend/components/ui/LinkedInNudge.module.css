@@ -1,0 +1,52 @@
+.nudge {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius);
+    background: hsl(var(--muted) / 0.5);
+    text-decoration: none;
+    transition: border-color 0.15s, background 0.15s;
+    animation: fadeIn 0.4s ease-out forwards;
+}
+
+.nudge:hover {
+    border-color: #0A66C2;
+    background: rgba(10, 102, 194, 0.04);
+}
+
+.avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    background: #0A66C2;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    flex: 1;
+}
+
+.label {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: hsl(var(--foreground));
+}
+
+.sub {
+    font-size: 0.77rem;
+    color: hsl(var(--muted-foreground));
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
