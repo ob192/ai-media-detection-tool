@@ -1,0 +1,233 @@
+basePath: /
+definitions:
+  models.ConflictResponse:
+    properties:
+      error:
+        example: job is not done yet
+        type: string
+      status:
+        example: processing
+        type: string
+    type: object
+  models.CreateJobResponse:
+    properties:
+      job_id:
+        description: UUID v7 job identifier to use for polling.
+        example: 019123ab-cdef-7000-8000-000000000001
+        type: string
+    type: object
+  models.ErrorResponse:
+    properties:
+      error:
+        example: job not found or expired
+        type: string
+    type: object
+  models.JobResponse:
+    properties:
+      created_at:
+        description: UTC timestamp of job creation.
+        example: "2025-01-15T12:00:00Z"
+        type: string
+      download_url:
+        description: URL to GET /jobs/:id/download. Present only for clean jobs when
+          status=done.
+        example: http://localhost:8080/jobs/019123ab-.../download
+        type: string
+      error:
+        description: Human-readable failure reason. Present only when status=failed.
+        example: 'unsupported file type: unknown'
+        type: string
+      eta_seconds:
+        description: |-
+          Estimated seconds until processing starts (position × fixed cost per type).
+          detect=2 s/job, clean=3 s/job. Present only when status=pending.
+        example: 6
+        type: integer
+      job_id:
+        description: UUID v7 job identifier.
+        example: 019123ab-cdef-7000-8000-000000000001
+        type: string
+      position:
+        description: 1-based position in the processing queue. Present only when status=pending.
+        example: 3
+        type: integer
+      result:
+        description: |-
+          Full result payload. DetectResult for detect jobs, CleanResult for clean jobs.
+          Present only when status=done.
+        type: object
+      status:
+        allOf:
+        - $ref: '#/definitions/models.JobStatus'
+        description: Current lifecycle state.
+        enum:
+        - pending
+        - processing
+        - done
+        - failed
+        example: pending
+      type:
+        allOf:
+        - $ref: '#/definitions/models.JobType'
+        description: Job type submitted at creation.
+        enum:
+        - detect
+        - clean
+        example: detect
+    type: object
+  models.JobStatus:
+    enum:
+    - pending
+    - processing
+    - done
+    - failed
+    type: string
+    x-enum-varnames:
+    - JobStatusPending
+    - JobStatusProcessing
+    - JobStatusDone
+    - JobStatusFailed
+  models.JobType:
+    enum:
+    - detect
+    - clean
+    type: string
+    x-enum-varnames:
+    - JobTypeDetect
+    - JobTypeClean
+host: localhost:8080
+info:
+  contact:
+    name: AI Media API
+  description: |-
+    REST API for detecting AI-generated images and cleaning AI metadata from image files.
+
+    Submit a job with POST /jobs (multipart: file + type), then poll GET /jobs/:id
+    until status is "done" or "failed". For clean jobs, download the result
+    with GET /jobs/:id/download.
+
+    **Job types**
+    - `detect` — analyses the image for AI-generation signals (C2PA, XMP, EXIF, PNG text)
+    - `clean` — strips AI metadata and produces a downloadable cleaned image
+
+    **Lifecycle:** pending → processing → done | failed
+    Jobs and results expire after 30 minutes.
+  title: AI Media Detection API
+  version: 1.0.0
+paths:
+  /jobs:
+    post:
+      consumes:
+      - multipart/form-data
+      description: |-
+        Upload an image file and choose whether to detect AI metadata or clean it.
+        Returns a job ID to use for polling. Jobs are processed sequentially per
+        pipeline; detect and clean workers run simultaneously on independent queues.
+      parameters:
+      - description: Job type
+        enum:
+        - detect
+        - clean
+        in: formData
+        name: type
+        required: true
+        type: string
+      - description: 'Image file (max 20 MB). Formats: PNG, JPEG, WebP, HEIC, HEIF,
+          AVIF, TIFF, GIF'
+        in: formData
+        name: file
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "202":
+          description: Job accepted and enqueued
+          schema:
+            $ref: '#/definitions/models.CreateJobResponse'
+        "400":
+          description: Invalid type, unsupported extension, or file too large
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Storage or enqueue failure
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: Submit a new job
+      tags:
+      - jobs
+  /jobs/{id}:
+    get:
+      description: |-
+        Returns the current state of a job. Poll this endpoint until status is "done" or "failed".
+
+        **While pending:** response includes `position` (1-based place in queue) and
+        `eta_seconds` (position × fixed cost per job type: detect=2 s, clean=3 s).
+
+        **When done:** response includes `result` — the full detector JSON for detect jobs,
+        or the CleanReport JSON for clean jobs — and a `download_url` for clean jobs.
+
+        Jobs and results expire after **30 minutes** and return 404 thereafter.
+      parameters:
+      - description: Job UUID v7 returned by POST /jobs
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Job record (shape varies by status)
+          schema:
+            $ref: '#/definitions/models.JobResponse'
+        "404":
+          description: Job not found or expired
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal error fetching job
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: Poll job status
+      tags:
+      - jobs
+  /jobs/{id}/download:
+    get:
+      description: |-
+        Returns the cleaned image as a binary file attachment.
+        Only available for `clean` jobs in `done` status.
+        The cleaned file is retained for 30 minutes after job creation.
+      parameters:
+      - description: Job UUID v7
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/octet-stream
+      responses:
+        "200":
+          description: 'Cleaned image binary — Content-Disposition: attachment; filename=cleaned.<ext>'
+        "400":
+          description: Job is not a clean job
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "404":
+          description: Job not found or expired
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "409":
+          description: Job is not done yet
+          schema:
+            $ref: '#/definitions/models.ConflictResponse'
+        "500":
+          description: Internal error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: Download cleaned file
+      tags:
+      - jobs
+schemes:
+- http
+swagger: "2.0"

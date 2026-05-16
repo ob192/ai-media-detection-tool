@@ -1,0 +1,28 @@
+.main {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: hsl(var(--background));
+}
+
+.content {
+  flex: 1;
+}
+
+.bgGrid {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+          linear-gradient(hsl(var(--border)) 1px, transparent 1px),
+          linear-gradient(90deg, hsl(var(--border)) 1px, transparent 1px);
+  background-size: 48px 48px;
+  opacity: 0.45;
+  mask-image: radial-gradient(ellipse at 50% 0%, rgba(0,0,0,0.3) 0%, transparent 65%);
+}
+
+.relative {
+  position: relative;
+  z-index: 1;
+}

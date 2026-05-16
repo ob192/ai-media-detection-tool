@@ -1,0 +1,29 @@
+version: "3.9"
+
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    command: redis-server --save "" --appendonly no
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  api:
+    build: ai-media-api
+    ports:
+      - "8080:8080"
+    environment:
+      REDIS_ADDR: redis:6379
+      LISTEN_ADDR: :8080
+      BASE_URL: http://localhost:8080
+      UPLOAD_DIR: /tmp/aidetect/uploads
+      OUTPUT_DIR: /tmp/aidetect/outputs
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - /tmp/aidetect:/tmp/aidetect

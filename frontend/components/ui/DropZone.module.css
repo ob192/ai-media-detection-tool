@@ -1,0 +1,196 @@
+.wrapper {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  opacity: 0;
+  animation: slideUp 0.45s ease-out 0.62s forwards;
+}
+
+.zone {
+  border: 1.5px dashed hsl(var(--border));
+  border-radius: var(--radius);
+  padding: 2.75rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.875rem;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  background: hsl(var(--muted) / 0.4);
+  text-align: center;
+  min-height: 200px;
+}
+
+.zone:hover,
+.zone.dragging {
+  background: hsl(var(--muted));
+}
+
+.zone.detect:hover,
+.zone.detect.dragging {
+  border-color: hsl(var(--primary) / 0.5);
+  background: hsl(var(--primary) / 0.04);
+}
+
+.zone.clean:hover,
+.zone.clean.dragging {
+  border-color: rgba(13, 148, 136, 0.5);
+  background: rgba(13, 148, 136, 0.03);
+}
+
+.icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.375rem;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  transition: border-color 0.15s;
+}
+
+.zone.detect:hover .icon,
+.zone.detect.dragging .icon {
+  border-color: hsl(var(--primary) / 0.4);
+}
+
+.zone.clean:hover .icon,
+.zone.clean.dragging .icon {
+  border-color: rgba(13,148,136,0.35);
+}
+
+.label {
+  font-size: 0.82rem;
+  color: hsl(var(--muted-foreground));
+  line-height: 1.65;
+}
+
+.labelStrong {
+  display: block;
+  font-size: 0.9rem;
+  color: hsl(var(--foreground));
+  font-weight: 600;
+  margin-bottom: 0.2rem;
+}
+
+.formats {
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground) / 0.6);
+  font-weight: 500;
+}
+
+.input { display: none; }
+
+.preview {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  border-radius: calc(var(--radius) - 2px);
+  padding: 0.75rem 1rem;
+  margin-top: 0.875rem;
+  width: 100%;
+  text-align: left;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+
+.previewThumb {
+  width: 38px;
+  height: 38px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid hsl(var(--border));
+  flex-shrink: 0;
+}
+
+.previewInfo { flex: 1; min-width: 0; }
+
+.previewName {
+  font-size: 0.78rem;
+  color: hsl(var(--foreground));
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.previewMeta {
+  font-size: 0.67rem;
+  color: hsl(var(--muted-foreground));
+  margin-top: 0.1rem;
+}
+
+.previewRemove {
+  background: none;
+  border: none;
+  color: hsl(var(--muted-foreground));
+  cursor: pointer;
+  padding: 0.25rem;
+  font-size: 0.9rem;
+  line-height: 1;
+  flex-shrink: 0;
+  transition: color 0.15s;
+  border-radius: 4px;
+}
+.previewRemove:hover { color: hsl(var(--destructive)); }
+
+.submitBtn {
+  margin-top: 0.875rem;
+  width: 100%;
+  padding: 0.75rem;
+  border: none;
+  border-radius: var(--radius);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s, transform 0.1s, box-shadow 0.15s;
+  letter-spacing: 0.01em;
+}
+
+.submitBtn:active { transform: scale(0.98); }
+.submitBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.submitBtn.detect {
+  background: hsl(var(--primary));
+  color: white;
+  box-shadow: 0 1px 4px hsl(var(--primary) / 0.3);
+}
+.submitBtn.detect:hover:not(:disabled) {
+  box-shadow: 0 2px 8px hsl(var(--primary) / 0.35);
+  opacity: 0.95;
+}
+
+.submitBtn.clean {
+  background: #0D9488;
+  color: white;
+  box-shadow: 0 1px 4px rgba(13,148,136,0.3);
+}
+.submitBtn.clean:hover:not(:disabled) {
+  box-shadow: 0 2px 8px rgba(13,148,136,0.35);
+  opacity: 0.95;
+}
+
+.error {
+  margin-top: 0.625rem;
+  font-size: 0.72rem;
+  color: hsl(var(--destructive));
+  text-align: center;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 480px) {
+  .zone { padding: 2rem 1rem; min-height: 170px; }
+  .wrapper { padding: 0 1rem; }
+}

@@ -1,0 +1,40 @@
+.footer {
+  max-width: 680px;
+  margin: 2rem auto 3rem;
+  padding: 1.5rem;
+  border-top: 1px solid var(--c-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.left {
+  font-size: 0.65rem;
+  color: var(--c-text-dim);
+  letter-spacing: 0.06em;
+}
+
+.right {
+  font-size: 0.65rem;
+  color: var(--c-text-dim);
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--c-text-dim);
+}
+
+@media (max-width: 480px) {
+  .footer {
+    flex-direction: column;
+    text-align: center;
+    gap: 0.5rem;
+    padding: 1rem;
+  }
+}

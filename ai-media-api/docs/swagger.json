@@ -1,0 +1,291 @@
+{
+    "schemes": [
+        "http"
+    ],
+    "swagger": "2.0",
+    "info": {
+        "description": "REST API for detecting AI-generated images and cleaning AI metadata from image files.\n\nSubmit a job with POST /jobs (multipart: file + type), then poll GET /jobs/:id\nuntil status is \"done\" or \"failed\". For clean jobs, download the result\nwith GET /jobs/:id/download.\n\n**Job types**\n- `detect` — analyses the image for AI-generation signals (C2PA, XMP, EXIF, PNG text)\n- `clean` — strips AI metadata and produces a downloadable cleaned image\n\n**Lifecycle:** pending → processing → done | failed\nJobs and results expire after 30 minutes.",
+        "title": "AI Media Detection API",
+        "contact": {
+            "name": "AI Media API"
+        },
+        "version": "1.0.0"
+    },
+    "host": "localhost:8080",
+    "basePath": "/",
+    "paths": {
+        "/jobs": {
+            "post": {
+                "description": "Upload an image file and choose whether to detect AI metadata or clean it.\nReturns a job ID to use for polling. Jobs are processed sequentially per\npipeline; detect and clean workers run simultaneously on independent queues.",
+                "consumes": [
+                    "multipart/form-data"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "jobs"
+                ],
+                "summary": "Submit a new job",
+                "parameters": [
+                    {
+                        "enum": [
+                            "detect",
+                            "clean"
+                        ],
+                        "type": "string",
+                        "description": "Job type",
+                        "name": "type",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "file",
+                        "description": "Image file (max 20 MB). Formats: PNG, JPEG, WebP, HEIC, HEIF, AVIF, TIFF, GIF",
+                        "name": "file",
+                        "in": "formData",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "Job accepted and enqueued",
+                        "schema": {
+                            "$ref": "#/definitions/models.CreateJobResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid type, unsupported extension, or file too large",
+                        "schema": {
+                            "$ref": "#/definitions/models.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Storage or enqueue failure",
+                        "schema": {
+                            "$ref": "#/definitions/models.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/jobs/{id}": {
+            "get": {
+                "description": "Returns the current state of a job. Poll this endpoint until status is \"done\" or \"failed\".\n\n**While pending:** response includes `position` (1-based place in queue) and\n`eta_seconds` (position × fixed cost per job type: detect=2 s, clean=3 s).\n\n**When done:** response includes `result` — the full detector JSON for detect jobs,\nor the CleanReport JSON for clean jobs — and a `download_url` for clean jobs.\n\nJobs and results expire after **30 minutes** and return 404 thereafter.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "jobs"
+                ],
+                "summary": "Poll job status",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Job UUID v7 returned by POST /jobs",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Job record (shape varies by status)",
+                        "schema": {
+                            "$ref": "#/definitions/models.JobResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Job not found or expired",
+                        "schema": {
+                            "$ref": "#/definitions/models.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal error fetching job",
+                        "schema": {
+                            "$ref": "#/definitions/models.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/jobs/{id}/download": {
+            "get": {
+                "description": "Returns the cleaned image as a binary file attachment.\nOnly available for `clean` jobs in `done` status.\nThe cleaned file is retained for 30 minutes after job creation.",
+                "produces": [
+                    "application/octet-stream"
+                ],
+                "tags": [
+                    "jobs"
+                ],
+                "summary": "Download cleaned file",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Job UUID v7",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Cleaned image binary — Content-Disposition: attachment; filename=cleaned.\u003cext\u003e"
+                    },
+                    "400": {
+                        "description": "Job is not a clean job",
+                        "schema": {
+                            "$ref": "#/definitions/models.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Job not found or expired",
+                        "schema": {
+                            "$ref": "#/definitions/models.ErrorResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Job is not done yet",
+                        "schema": {
+                            "$ref": "#/definitions/models.ConflictResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal error",
+                        "schema": {
+                            "$ref": "#/definitions/models.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "definitions": {
+        "models.ConflictResponse": {
+            "type": "object",
+            "properties": {
+                "error": {
+                    "type": "string",
+                    "example": "job is not done yet"
+                },
+                "status": {
+                    "type": "string",
+                    "example": "processing"
+                }
+            }
+        },
+        "models.CreateJobResponse": {
+            "type": "object",
+            "properties": {
+                "job_id": {
+                    "description": "UUID v7 job identifier to use for polling.",
+                    "type": "string",
+                    "example": "019123ab-cdef-7000-8000-000000000001"
+                }
+            }
+        },
+        "models.ErrorResponse": {
+            "type": "object",
+            "properties": {
+                "error": {
+                    "type": "string",
+                    "example": "job not found or expired"
+                }
+            }
+        },
+        "models.JobResponse": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "description": "UTC timestamp of job creation.",
+                    "type": "string",
+                    "example": "2025-01-15T12:00:00Z"
+                },
+                "download_url": {
+                    "description": "URL to GET /jobs/:id/download. Present only for clean jobs when status=done.",
+                    "type": "string",
+                    "example": "http://localhost:8080/jobs/019123ab-.../download"
+                },
+                "error": {
+                    "description": "Human-readable failure reason. Present only when status=failed.",
+                    "type": "string",
+                    "example": "unsupported file type: unknown"
+                },
+                "eta_seconds": {
+                    "description": "Estimated seconds until processing starts (position × fixed cost per type).\ndetect=2 s/job, clean=3 s/job. Present only when status=pending.",
+                    "type": "integer",
+                    "example": 6
+                },
+                "job_id": {
+                    "description": "UUID v7 job identifier.",
+                    "type": "string",
+                    "example": "019123ab-cdef-7000-8000-000000000001"
+                },
+                "position": {
+                    "description": "1-based position in the processing queue. Present only when status=pending.",
+                    "type": "integer",
+                    "example": 3
+                },
+                "result": {
+                    "description": "Full result payload. DetectResult for detect jobs, CleanResult for clean jobs.\nPresent only when status=done.",
+                    "type": "object"
+                },
+                "status": {
+                    "description": "Current lifecycle state.",
+                    "enum": [
+                        "pending",
+                        "processing",
+                        "done",
+                        "failed"
+                    ],
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/models.JobStatus"
+                        }
+                    ],
+                    "example": "pending"
+                },
+                "type": {
+                    "description": "Job type submitted at creation.",
+                    "enum": [
+                        "detect",
+                        "clean"
+                    ],
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/models.JobType"
+                        }
+                    ],
+                    "example": "detect"
+                }
+            }
+        },
+        "models.JobStatus": {
+            "type": "string",
+            "enum": [
+                "pending",
+                "processing",
+                "done",
+                "failed"
+            ],
+            "x-enum-varnames": [
+                "JobStatusPending",
+                "JobStatusProcessing",
+                "JobStatusDone",
+                "JobStatusFailed"
+            ]
+        },
+        "models.JobType": {
+            "type": "string",
+            "enum": [
+                "detect",
+                "clean"
+            ],
+            "x-enum-varnames": [
+                "JobTypeDetect",
+                "JobTypeClean"
+            ]
+        }
+    }
+}
