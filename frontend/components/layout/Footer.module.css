@@ -21,6 +21,8 @@
   display: flex;
   gap: 1rem;
   align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 .dot {
@@ -35,6 +37,12 @@
     flex-direction: column;
     text-align: center;
     gap: 0.5rem;
-    padding: 1rem;
+    padding: 1.25rem 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .right {
+    justify-content: center;
+    gap: 0.75rem;
   }
 }

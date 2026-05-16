@@ -25,21 +25,23 @@ const features = [
 
 export default function Features() {
   return (
-    <section className={styles.section}>
-      <div className={styles.dividerLabel}>
-        <div className={styles.dividerLine} />
-        <span>How it works</span>
-        <div className={styles.dividerLine} />
-      </div>
-      <div className={styles.grid}>
-        {features.map((f) => (
-          <div key={f.title} className={styles.featureCard}>
-            <div className={styles.featureIcon}>{f.icon}</div>
-            <div className={styles.featureTitle}>{f.title}</div>
-            <div className={styles.featureDesc}>{f.desc}</div>
-          </div>
-        ))}
-      </div>
-    </section>
+      <section className={styles.section}>
+        <div className={styles.dividerLabel}>
+          <div className={styles.dividerLine} />
+          <span>How it works</span>
+          <div className={styles.dividerLine} />
+        </div>
+        <div className={styles.grid}>
+          {features.map((f) => (
+              <div key={f.title} className={styles.featureCard}>
+                <div className={styles.featureIcon}>{f.icon}</div>
+                <div className={styles.featureBody}>
+                  <div className={styles.featureTitle}>{f.title}</div>
+                  <div className={styles.featureDesc}>{f.desc}</div>
+                </div>
+              </div>
+          ))}
+        </div>
+      </section>
   );
 }

@@ -78,7 +78,29 @@
   to { opacity: 1; }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 540px) {
   .grid { grid-template-columns: 1fr; }
+  .section { padding: 0 1.25rem; }
+
+  .featureCard {
+    padding: 1rem;
+    /* horizontal layout on mobile: icon left, text right */
+    display: flex;
+    gap: 0.875rem;
+    align-items: flex-start;
+  }
+
+  .featureIcon {
+    margin-bottom: 0;
+    flex-shrink: 0;
+  }
+
+  .featureBody {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 380px) {
   .section { padding: 0 1rem; }
 }

@@ -76,6 +76,16 @@
 
 @media (max-width: 480px) {
   .tab { padding: 0.75rem 0.875rem; }
+  .container { padding: 0 1.25rem; }
+
+  /* Show desc but smaller on mobile */
+  .tabDesc {
+    font-size: 0.62rem;
+    line-height: 1.45;
+  }
+}
+
+@media (max-width: 340px) {
+  /* Only hide desc on very tiny screens */
   .tabDesc { display: none; }
-  .container { padding: 0 1rem; }
 }
